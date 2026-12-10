@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { createProgressBus } from './motion/contracts.mjs';
 import { mountProductGallery } from './product-gallery.mjs';
+import { mountProductFilm } from './product-film.mjs';
 import { mountPhotoFraming } from './collection-studio.mjs';
 const mountProduct = root => { const gallery = mountProductGallery(root); return () => gallery.dispose(); };
 const mountRecommendations = () => () => {};
@@ -112,7 +113,7 @@ function mountHeroSection(root) {
         }, { rootMargin: '200px' });
         // Restored scroll positions can start after the hero. Any visible
         // product chapter must be able to initialize the shared renderer.
-        const observed = journey ? document.querySelectorAll('[data-hero], [data-chapter][data-tn-editorial], [data-chapter="technology"]') : [root];
+        const observed = journey ? document.querySelectorAll('[data-hero], [data-chapter][data-tn-editorial], [data-tech-model]') : [root];
         observed.forEach(element => observer.observe(element));
         return () => { observer.disconnect(); scope.dispose(); };
       }
@@ -123,6 +124,8 @@ function mountHeroSection(root) {
 }
 
 function mountChapterSection(root) {
+  const film = root.querySelector('[data-product-film]');
+  if (film) return mountProductFilm(film);
   const staticDrag = root.dataset.artDirection === 'rotation' && reduceQuery.matches ? mountRailDrag(root, null, null) : null;
   const photographs = root.dataset.artDirection === 'macro' ? mountPhotoFraming(root, { images: '.macro-plate > img', hostSelector: '.macro-plate', fill: .86 }) : root.matches('[data-form-edit]') ? mountPhotoFraming(root, { images: '.form-look-art img', hostSelector: '.form-look-art', fill: .86 }) : root.hasAttribute('data-real-products') ? mountPhotoFraming(root, { images: '[data-catalog-shot]', hostSelector: '[data-photo-window]', fill: .82 }) : null;
   const media = gsap.matchMedia();
@@ -170,6 +173,16 @@ const siteIntro = mountSiteIntro({
 syncScroll();
 let disposeCartDrawer = mountCartDrawer({ document });
 mount();
+// The browser resolves a fresh deep link before the preceding chapters pin.
+const filmSection = document.querySelector('.product-film[id]');
+if (filmSection && location.hash === '#' + filmSection.id &&
+    performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+  const alignFilm = () => document.fonts.ready.then(() => requestAnimationFrame(() => {
+    if (pageActive && location.hash === '#' + filmSection.id) scrollToGallery(filmSection);
+  }));
+  if (document.readyState === 'complete') alignFilm();
+  else window.addEventListener('load', alignFilm, { once: true });
+}
 let disposeNavigation = mountNavigation({ document, getScroller: () => lenis, onMenuChange: syncScroll });
 let disposeInspection = mountTriggerInspection({ ScrollTrigger, scheduler, document, location });
 reduceQuery.addEventListener('change', () => { siteIntro.finish(); syncScroll(); unmount(document); mount(); });

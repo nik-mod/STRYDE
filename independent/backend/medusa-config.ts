@@ -49,12 +49,27 @@ module.exports = defineConfig({
       storeCors: required("STORE_CORS"),
       adminCors: required("ADMIN_CORS"),
       authCors: required("AUTH_CORS"),
+      authMethodsPerActor: {
+        user: ["emailpass"],
+        customer: ["emailpass", "supabase-google"],
+      },
       jwtSecret: required("JWT_SECRET"),
       cookieSecret: required("COOKIE_SECRET"),
     },
   },
   admin: { disable: process.env.DISABLE_ADMIN === "true" },
   modules: [
+    {
+      resolve: "@medusajs/medusa/auth",
+      options: {
+        providers: [
+          { resolve: "@medusajs/medusa/auth-emailpass", id: "emailpass" },
+          ...(process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY
+            ? [{ resolve: "./src/modules/auth-supabase", id: "supabase-google" }]
+            : []),
+        ],
+      },
+    },
     { resolve: "./src/modules/catalog-media" },
     { resolve: "./src/modules/payment-operations" },
     { resolve: "@medusajs/medusa/payment", options: { providers: bankProviderModules() } },

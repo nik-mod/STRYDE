@@ -45,7 +45,7 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=3600, must-revalidate",
+            value: process.env.NODE_ENV === "development" ? "no-store" : "public, max-age=3600, must-revalidate",
           },
         ],
       },
@@ -54,7 +54,7 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=3600, must-revalidate",
+            value: process.env.NODE_ENV === "development" ? "no-store" : "public, max-age=3600, must-revalidate",
           },
         ],
       },

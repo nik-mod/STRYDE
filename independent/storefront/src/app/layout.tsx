@@ -69,7 +69,7 @@ export default async function RootLayout({
     <html lang="en" className="js" suppressHydrationWarning>
       <head>
         {template === "index" && <>
-          <link rel="preload" as="fetch" href="/assets/nike-tn-blue-white.glb" crossOrigin="anonymous" media="(prefers-reduced-motion: no-preference)" fetchPriority="low" />
+          <link rel="preload" as="fetch" href="/assets/nike-tn-blue-white.glb?v=15" crossOrigin="anonymous" media="(prefers-reduced-motion: no-preference)" fetchPriority="low" />
           <link rel="preload" as="fetch" href="/assets/studio-environment.hdr" crossOrigin="anonymous" media="(prefers-reduced-motion: no-preference)" fetchPriority="low" />
         </>}
         <link
@@ -100,15 +100,7 @@ export default async function RootLayout({
           />
         )}
       </head>
-      <body
-        className={`template-${template}`}
-        data-local-preview={isTestMode() ? "" : undefined}
-      >
-        {isTestMode() && (
-          <aside className="preview-notice" role="note">
-            STRYDE · LOCAL TEST STORE · TEST PAYMENTS ONLY — NO REAL CHARGES
-          </aside>
-        )}
+      <body className={`template-${template}`}>
         {children}
         <Commerce testMode={isTestMode()} />
 

@@ -1,4 +1,3 @@
-/* The existing blue studio, with a consistent editorial reading scale. */
 .template-index { --editorial-body: clamp(16px, 1.12vw, 21px); }
 .template-index ::selection { background: #163e56; color: #edf5f7; }
 .template-index :is(h2,h3) { text-wrap: balance; }
@@ -198,3 +197,24 @@
 .hero-type { perspective:none; }
 .template-index .hero-line-1 .hero-glyph-motion { color:#102b3b; -webkit-text-stroke:0; }
 @media(min-width:901px) { .template-index .hero[data-hero] .hero-type { font-size:clamp(66px,8.2vw,200px); } }
+
+/* Look Closer plays in the normal flow of the collection. */
+.template-index .product-film {
+  display: block;
+  min-height: 0;
+  scroll-margin-top: var(--header-height, 76px);
+  padding: 0;
+  background: #07161e;
+}
+.product-film video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100svh - var(--header-height, 76px));
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  pointer-events: none;
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .product-film video { aspect-ratio: 4 / 5; }
+}

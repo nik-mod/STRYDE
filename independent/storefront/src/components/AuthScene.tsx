@@ -92,7 +92,7 @@ export function AuthScene() {
         release(pivot); renderer.dispose(); renderer.domElement.remove();
       };
       try {
-        const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("/assets/nike-tn-blue-white.glb");
+        const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("/assets/nike-tn-blue-white.glb?v=15");
         if (disposed) { release(gltf.scene); return; }
         const model = gltf.scene;
         // Normalize in model space before the presentation group's scale/turn.

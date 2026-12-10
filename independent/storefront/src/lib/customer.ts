@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { medusa, CommerceError } from "./medusa";
 import { isTestMode } from "./policy";
 
-// Customer accounts use Medusa's emailpass provider. The JWT never reaches
+// Customer accounts use Medusa's email and Supabase Google providers. The JWT never reaches
 // client JavaScript: it lives in an HttpOnly cookie and every call to Medusa
 // happens server-side. Cart association uses the same token, so completed
 // orders land in the customer's history.
@@ -117,6 +117,38 @@ export async function loginCustomer(input: {
   );
   await writeCustomerCookie(result.token);
   return customer.customer;
+}
+export async function loginGoogleCustomer(
+  accessToken: string,
+  profile: { email: string; first_name?: string; last_name?: string },
+) {
+  const result = await medusa<{ token?: string }>(
+    "/auth/customer/supabase-google", { accessToken }, "POST",
+  );
+  if (!result.token) throw new CommerceError("Google sign-in is unavailable.");
+  let token = result.token;
+  try {
+    await medusa<{ customer: Customer }>("/customers/me", undefined, "GET", token);
+  } catch (error) {
+    if (!(error instanceof CommerceError) || error.status !== 401) throw error;
+    let conflict: CommerceError | undefined;
+    try {
+      await medusa<{ customer: Customer }>("/customers", profile, "POST", token);
+    } catch (creationError) {
+      if (!(creationError instanceof CommerceError) || ![409, 422].includes(creationError.status)) throw creationError;
+      conflict = new CommerceError("This email already has an account.", 409);
+    }
+    const updated = await medusa<{ token?: string }>("/auth/token/refresh", undefined, "POST", token);
+    if (!updated.token) throw conflict ?? new CommerceError("Your account could not be loaded.");
+    token = updated.token;
+    try {
+      await medusa<{ customer: Customer }>("/customers/me", undefined, "GET", token);
+    } catch (customerError) {
+      if (conflict && customerError instanceof CommerceError && customerError.status === 401) throw conflict;
+      throw customerError;
+    }
+  }
+  await writeCustomerCookie(token);
 }
 export async function logoutCustomer() {
   (await cookies()).set(customerCookie, "", {
